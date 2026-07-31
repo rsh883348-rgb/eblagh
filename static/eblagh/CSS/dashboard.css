@@ -1,0 +1,41 @@
+input[type="text"], input[type="password"], select, textarea {
+    width: 100% !important;
+    background: rgba(17, 26, 22, 0.6) !important;
+    border: 1px solid var(--border-glass) !important;
+    color: var(--surface-cream) !important;
+    padding: 12px 16px !important;
+    border-radius: var(--radius-md) !important;
+    outline: none;
+    transition: var(--transition-smooth);
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--accent-gold) !important;
+    box-shadow: 0 0 15px var(--accent-gold-glow) !important;
+}
+
+table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    border-spacing: 0 8px !important;
+    margin-top: 20px !important;
+}
+
+th {
+    color: var(--accent-gold) !important;
+    text-align: right !important;
+    font-weight: 600;
+    padding: 16px !important;
+    border-bottom: 2px solid var(--border-gold-glass) !important;
+}
+
+td {
+    background: rgba(17, 26, 22, 0.4);
+    padding: 16px !important;
+    border-top: 1px solid var(--border-gold-glass);
+    border-bottom: 1px solid rgba(197, 160, 89, 0.15) !important;
+    color: var(--text-warm-white) !important;
+}
+
+td:first-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; border-right: 1px solid var(--border-gold-glass); }
+td:last-child { border-radius: var(--radius-md) 0 0 var(--radius-md); border-left: 1px solid var(--border-gold-glass); }

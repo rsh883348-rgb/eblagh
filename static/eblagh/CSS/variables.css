@@ -1,0 +1,23 @@
+:root {
+    --bg-dark-olive: #111A16;
+    --bg-dark-emerald: #0A2E23;
+    --bg-cream-luxury: #F4F1EA;
+    --bg-cream-warm: #EAE5D9;
+    --surface-cream: #F7F4EE;
+    --surface-dark-olive: #16221B;
+    --surface-dark-emerald: #0A2E23;
+    --surface-glass: rgba(247, 244, 238, 0.04);
+    --surface-card: rgba(10, 46, 35, 0.55);
+    --accent-gold: #C5A059;
+    --accent-gold-glow: rgba(197, 160, 89, 0.45);
+    --text-white: #FAF8F5;
+    --text-warm-white: #FDFCF7;
+    --text-muted: #9AA89D;
+    --border-glass: rgba(212, 175, 55, 0.18);
+    --border-gold-glass: rgba(197, 160, 89, 0.3);
+    --radius-xl: 20px;
+    --radius-lg: 16px;
+    --radius-md: 10px;
+    --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    --transition-apple: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}

@@ -1,0 +1,91 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content %}
+<div style="padding: 20px; color: #FAF8F2;">
+    <h2 style="color: #D4B26F; border-bottom: 1px solid rgba(212,178,111,0.3); padding-bottom: 10px;">
+        لوحة العمليات والتحليلات البرمجية - المحاضرة الثالثة
+    </h2>
+
+    <!-- 1. المتغيرات المحلية -->
+    <div style="background: rgba(10,18,12,0.8); border: 1px solid rgba(212,178,111,0.2); padding: 15px; border-radius: 10px; margin-top: 15px;">
+        <h3 style="color: #D4B26F; font-size: 1.1rem;">أولاً: المتغيرات المحلية</h3>
+        <p>اسم المنصة: <strong>{{ local_vars.platform_name }}</strong></p>
+        <p>المدينة: <strong>{{ local_vars.city }}</strong></p>
+        <p>إجمالي البلاغات المسجلة: <strong>{{ local_vars.total_reports }}</strong></p>
+    </div>
+
+    <!-- 2. استخدام دوال الفلتر والتحويل (أكثر من 7 دوال + Lower & Upper) -->
+    <div style="background: rgba(10,18,12,0.8); border: 1px solid rgba(212,178,111,0.2); padding: 15px; border-radius: 10px; margin-top: 15px;">
+        <h3 style="color: #D4B26F; font-size: 1.1rem;">ثانياً: دوال التحويل والفلتر (أكثر من 9 دوال مستخدمة)</h3>
+        
+        <ul style="line-height: 1.8;">
+            <!-- 1. Lower -->
+            <li>1. Lower: {{ raw_text|lower }}</li>
+            <!-- 2. Upper -->
+            <li>2. Upper: {{ raw_text|upper }}</li>
+            <!-- 3. Title -->
+            <li>3. Title: {{ raw_text|title }}</li>
+            <!-- 4. Cut (حذف مسافات أو كلمات) -->
+            <li>4. Cut (حذف كلمة نظام): {{ raw_text|cut:"نظام" }}</li>
+            <!-- 5. Length (حساب الطول) -->
+            <li>5. Length (طول النص الخام): {{ raw_text|length }} حرفاً</li>
+            <!-- 6. Slice (قص جزء من النص) -->
+            <li>6. Slice (قص أول 15 حرفاً): {{ raw_text|slice:":15" }}</li>
+            <!-- 7. Slugify (تحويل النص لصيغة رابط URL) -->
+            <li>7. Slugify: {{ raw_text|slugify }}</li>
+            <!-- 8. Default (قيمة افتراضية في حال عدم وجود متغير) -->
+            <li>8. Default (فحص متغير فارغ): {{ missing_variable|default:"قيمة افتراضية مؤمنة" }}</li>
+            <!-- 9. Add (عمليات حسابية رياضية على المتغيرات) -->
+            <li>9. Add (إضافة 50 بلاغاً افتراضياً للإجمالي): {{ local_vars.total_reports|add:50 }}</li>
+        </ul>
+    </div>
+
+    <!-- 3. أساسيات البرمجة (تعليمات الشرط والحلقات) -->
+    <div style="background: rgba(10,18,12,0.8); border: 1px solid rgba(212,178,111,0.2); padding: 15px; border-radius: 10px; margin-top: 15px;">
+        <h3 style="color: #D4B26F; font-size: 1.1rem;">ثالثاً: أساسيات البرمجة (الحلقات وتعليمات الشرط)</h3>
+        
+        <!-- حلقة For ودالة الشرط If داخلها -->
+        <table style="width: 100%; margin-top: 10px; border-collapse: collapse;">
+            <thead>
+                <tr style="background: rgba(212,178,111,0.15); color: #D4B26F;">
+                    <th style="padding: 10px; border: 1px solid rgba(212,178,111,0.2);">معرف البلاغ</th>
+                    <th style="padding: 10px; border: 1px solid rgba(212,178,111,0.2);">عنوان البلاغ</th>
+                    <th style="padding: 10px; border: 1px solid rgba(212,178,111,0.2);">مستوى الأولوية والشرط البرمجي</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rep in reports_list %}
+                <tr>
+                    <td style="padding: 10px; border: 1px solid rgba(212,178,111,0.2); text-align: center;">{{ rep.code }}</td>
+                    <td style="padding: 10px; border: 1px solid rgba(212,178,111,0.2);">{{ rep.title }}</td>
+                    <td style="padding: 10px; border: 1px solid rgba(212,178,111,0.2);">
+                        <!-- تعليمات الشرط (If / Elif / Else) في القالب -->
+                        {% if rep.urgency == 'high' %}
+                            <span style="color: #ff6b6b; font-weight: bold;">[!] {{ rep.priority_label }}</span>
+                        {% elif rep.urgency == 'medium' %}
+                            <span style="color: #feca57; font-weight: bold;">[-] {{ rep.priority_label }}</span>
+                        {% else %}
+                            <span style="color: #1dd1a1; font-weight: bold;">[✓] {{ rep.priority_label }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align: center; padding: 10px;">لا توجد بلاغات حالية مسجلة.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- مثال إضافي لتعليمات الشرط (If/Else) حسب التوقيت -->
+        <div style="margin-top: 15px; padding: 10px; background: rgba(212,178,111,0.05); border-radius: 8px;">
+            {% if current_hour >= 12 %}
+                <p style="margin: 0; color: #D4B26F;">حالة الفترة: فترة مسائية - النظام يعمل بكامل الطاقة التشغيلية والسيادية.</p>
+            {% else %}
+                <p style="margin: 0; color: #D4B26F;">حالة الفترة: فترة صباحية - جاري فحص الأنظمة والبروتوكولات.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

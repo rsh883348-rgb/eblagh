@@ -1,0 +1,333 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}منصة إبلاغ الوطنية الذكية{% endblock %}
+
+{% block branding %}
+<div style="display: flex; align-items: center; gap: 15px;">
+    <span style="border: 2px solid #D4B26F; border-radius: 50%; width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; background: rgba(212, 178, 111, 0.15); box-shadow: 0 0 20px rgba(212, 178, 111, 0.4);">
+        <i data-lucide="shield" style="width: 22px; height: 22px; color: #D4B26F;"></i>
+    </span>
+    <div>
+        <h1 id="site-name" style="margin: 0; padding: 0; font-size: 1.25rem; font-weight: 900;">
+            <a href="{% url 'admin:index' %}" style="color: #D4B26F !important; text-decoration: none;">{{ platform_name }}</a>
+        </h1>
+        <span style="font-size: 0.75rem; color: #9BB0A1; letter-spacing: 0.5px;">{{ country }} - نظام الترصد والسيطرة السيادية ({{ system_version }})</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+:root {
+    --bg-dark-base: #050906;
+    --accent-gold: #D4B26F;
+    --border-beige: rgba(212, 178, 111, 0.25);
+    --text-cream: #FAF8F2;
+}
+
+* { font-family: 'Tajawal', system-ui, sans-serif !important; box-sizing: border-box !important; }
+
+body {
+    background-color: var(--bg-dark-base) !important;
+    margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden;
+    color: var(--text-cream) !important;
+}
+
+/* --- الخلفية: المسارات الذهبية + الخريطة الحقيقية --- */
+#map-background-wrapper {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #0E1A12 0%, #030504 100%);
+    overflow: hidden;
+}
+
+#pcb-canvas {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;
+}
+
+#yemen-map-overlay {
+    position: relative; z-index: 2;
+    width: 58vw; max-width: 820px; height: auto;
+    opacity: 0.92;
+    filter: drop-shadow(0 0 30px rgba(212, 178, 111, 0.2));
+}
+
+/* --- شاشة الترحيب السيادية (Splash Screen) --- */
+.splash-fullscreen {
+    position: fixed; inset: 0;
+    background: radial-gradient(circle at center, #15241B, #030504);
+    z-index: 999999;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    color: var(--text-cream); text-align: center;
+}
+.splash-fullscreen.hidden { display: none !important; }
+
+.splash-btn {
+    background: linear-gradient(135deg, #D4B26F, #8A703D);
+    color: #050906; border: none; padding: 15px 50px;
+    font-size: 1.2rem; font-weight: 900; border-radius: 30px;
+    cursor: pointer; margin-top: 25px;
+    box-shadow: 0 0 25px rgba(212, 178, 111, 0.4);
+    transition: all 0.3s ease;
+}
+.splash-btn:hover { transform: scale(1.04); box-shadow: 0 0 35px #D4B26F; }
+
+/* --- الحاوية واللوحة الزجاجية --- */
+#container {
+    position: relative; z-index: 10;
+    width: 95% !important; max-width: 1450px !important;
+    margin: 20px auto !important;
+    background: rgba(10, 18, 12, 0.86) !important;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-beige) !important;
+    border-radius: 18px; padding: 25px !important;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+}
+
+#header {
+    background: rgba(6, 11, 8, 0.95) !important;
+    border-bottom: 1px solid var(--border-beige) !important;
+    border-radius: 14px; padding: 15px 25px !important; margin-bottom: 25px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
+}
+
+.sovereign-status-bar {
+    display: flex; align-items: center; gap: 20px;
+    background: rgba(12, 22, 15, 0.9);
+    border: 1px solid var(--border-beige);
+    padding: 8px 18px; border-radius: 30px;
+    font-size: 0.88rem; color: #9BB0A1;
+    box-shadow: inset 0 0 12px rgba(212, 178, 111, 0.12);
+}
+.sovereign-status-bar span { display: flex; align-items: center; gap: 6px; color: var(--text-cream); font-weight: 600; }
+
+.lecture3-sovereign-panel {
+    background: rgba(14, 25, 17, 0.85);
+    border: 1px solid var(--border-beige);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+a:link, a:visited { color: var(--accent-gold) !important; text-decoration: none !important; }
+div.breadcrumbs { background: transparent !important; border: none !important; padding: 10px 0 !important; }
+</style>
+{% endblock %}
+
+{% block userlinks %}
+    <!-- شاشة الترحيب السيادية -->
+    <div id="splash-node" class="splash-fullscreen">
+        <div style="border: 2px solid #D4B26F; width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 25px; box-shadow: 0 0 40px rgba(212, 178, 111, 0.5); background: rgba(5, 9, 6, 0.9);">
+            <i data-lucide="shield" style="width: 50px; height: 50px; color: #D4B26F;"></i>
+        </div>
+        <h1 style="font-size: 2.7rem; font-weight: 900; color: #FAF8F2;">{{ platform_name }}</h1>
+        <p style="color: #9BB0A1; font-size: 1.2rem; margin-top: 10px;">{{ country }} - {{ slogan }}</p>
+        <button class="splash-btn" onclick="dismissNationalSplash()">الدخول للوحة السيطرة</button>
+    </div>
+
+    <!-- الخلفية: المسارات الذهبية وخريطة اليمن -->
+    <div id="map-background-wrapper">
+        <canvas id="pcb-canvas"></canvas>
+        <img src="{% static 'images/yemen_map.png' %}" id="yemen-map-overlay" alt="خريطة الجمهورية اليمنية" 
+             onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/1/1d/Yemen_governorates_blank.svg'">
+    </div>
+
+    <script>
+        function dismissNationalSplash() {
+            const splash = document.getElementById('splash-node');
+            if(splash) splash.classList.add('hidden');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const headerEl = document.getElementById('header');
+            if (headerEl && !document.getElementById('sov-bar')) {
+                const statusBar = document.createElement('div');
+                statusBar.id = 'sov-bar';
+                statusBar.className = 'sovereign-status-bar';
+                statusBar.innerHTML = `
+                    <span><i data-lucide="shield-check" style="width:16px; color:#D4B26F;"></i> الحالة: {{ system_status }}</span>
+                    <span><i data-lucide="map-pin" style="width:16px; color:#D4B26F;"></i> {{ city }}</span>
+                    <span><i data-lucide="clock" style="width:16px; color:#D4B26F;"></i> <span id="live-clock">--:--:--</span></span>
+                `;
+                headerEl.appendChild(statusBar);
+
+                setInterval(() => {
+                    const now = new Date();
+                    const clockElem = document.getElementById('live-clock');
+                    if (clockElem) clockElem.innerText = now.toLocaleTimeString('ar-YE');
+                }, 1000);
+            }
+            if (typeof lucide !== 'undefined') { lucide.createIcons(); }
+        });
+    </script>
+
+    {{ block.super }}
+{% endblock %}
+
+{% block content %}
+<div style="padding: 10px; color: #FAF8F2;">
+    <h2 style="color: #D4B26F; border-bottom: 1px solid rgba(212,178,111,0.3); padding-bottom: 10px;">
+        لوحة العمليات والتحليلات البرمجية - {{ platform_name }}
+    </h2>
+
+    <div class="lecture3-sovereign-panel" style="margin-top: 15px;">
+        <h3 style="color: #D4B26F; font-size: 1.1rem;">أولاً: المتغيرات المحلية والإحصائيات السيادية</h3>
+        <p>اسم المنصة: <strong>{{ platform_name }}</strong></p>
+        <p>الدولة / المدينة: <strong>{{ country }} - {{ city }}</strong></p>
+        <p>إجمالي البلاغات المسجلة: <strong>{{ total_reports }}</strong> (قيد الانتظار: {{ pending_reports }} | تم الحل: {{ resolved_reports }})</p>
+        <p>البلاغات الحرجة (أولوية أولى): <strong style="color: #ff6b6b;">{{ high_reports }}</strong></p>
+        <p>شعار المنصة: <em>{{ slogan }}</em></p>
+    </div>
+
+    <div class="lecture3-sovereign-panel" style="margin-top: 15px;">
+        <h3 style="color: #D4B26F; font-size: 1.1rem;">ثانياً: فلاتر ودوال تحويل النصوص البرمجية</h3>
+        <ul style="line-height: 1.8;">
+            <li>1. Lower Filter: {{ raw_title|lower }}</li>
+            <li>2. Upper Filter: {{ raw_title|upper }}</li>
+            <li>3. Title Filter: {{ raw_title|title }}</li>
+            <li>4. Cut Filter: {{ raw_title|cut:"نظام" }}</li>
+            <li>5. Length Filter: {{ raw_title|length }} حرفاً</li>
+            <li>6. Slice Filter: {{ raw_title|slice:":20" }}...</li>
+            <li>7. Slugify Filter: {{ system_code|slugify }}</li>
+            <li>8. Default Filter: {{ none_value|default:"قيمة افتراضية مؤمنة بنجاح" }}</li>
+            <li>9. Add Filter: {{ total_reports|add:50 }}</li>
+            <li>10. وصف المنصة المعالج: {{ raw_description|linebreaksbr }}</li>
+        </ul>
+    </div>
+
+    <div class="lecture3-sovereign-panel" style="margin-top: 15px;">
+        <h3 style="color: #D4B26F; font-size: 1.1rem;">ثالثاً: جدول العمليات والبلاغات الحية (الحلقات والشروط)</h3>
+        <table style="width: 100%; margin-top: 10px; border-collapse: collapse;">
+            <thead>
+                <tr style="background: rgba(212,178,111,0.15); color: #D4B26F;">
+                    <th style="padding: 10px; border: 1px solid rgba(212,178,111,0.2);">معرف البلاغ</th>
+                    <th style="padding: 10px; border: 1px solid rgba(212,178,111,0.2);">عنوان البلاغ</th>
+                    <th style="padding: 10px; border: 1px solid rgba(212,178,111,0.2);">المحافظة</th>
+                    <th style="padding: 10px; border: 1px solid rgba(212,178,111,0.2);">الوصف المختصر</th>
+                    <th style="padding: 10px; border: 1px solid rgba(212,178,111,0.2);">حالة المعالجة والأولوية</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rep in reports %}
+                <tr>
+                    <td style="padding: 10px; border: 1px solid rgba(212,178,111,0.2); text-align: center; color: #D4B26F;">#{{ rep.id }}</td>
+                    <td style="padding: 10px; border: 1px solid rgba(212,178,111,0.2);">
+                        <strong>{{ rep.formatted_title }}</strong><br>
+                        <small style="color: #9BB0A1;">Slug: /report/{{ rep.slug }}/</small>
+                    </td>
+                    <td style="padding: 10px; border: 1px solid rgba(212,178,111,0.2);">{{ rep.location }}</td>
+                    <td style="padding: 10px; border: 1px solid rgba(212,178,111,0.2); font-size: 0.9rem; color: #dcd6cd;">{{ rep.short_desc }}</td>
+                    <td style="padding: 10px; border: 1px solid rgba(212,178,111,0.2);">
+                        <span style="background: {{ rep.color }}20; color: {{ rep.color }}; border: 1px solid {{ rep.color }}; padding: 3px 8px; border-radius: 10px; font-size: 0.8rem; font-weight: bold;">
+                            {{ rep.badge }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 15px;">لا توجد بلاغات حالية مسجلة في النظام.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{ block.super }}
+{% endblock %}
+
+{% block footer %}
+{{ block.super }}
+<script>
+    // محرك المسارات الإلكترونية الذهبية (PCB Canvas Engine)
+    const canvas = document.getElementById('pcb-canvas');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let traces = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class CircuitTrace {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.floor(Math.random() * width);
+                this.y = Math.floor(Math.random() * height);
+                this.x -= this.x % 40;
+                this.y -= this.y % 40;
+                this.speed = 0.35;
+                this.vx = (Math.random() > 0.5 ? this.speed : -this.speed);
+                this.vy = 0;
+                if (Math.random() > 0.5) { this.vy = this.vx; this.vx = 0; }
+                this.history = [];
+                this.maxLength = 70 + Math.random() * 120;
+            }
+            update() {
+                this.history.push({x: this.x, y: this.y});
+                if (this.history.length > this.maxLength) this.history.shift();
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.history.length % 60 === 0 && Math.random() > 0.3) {
+                    if (this.vx !== 0) {
+                        this.vy = (Math.random() > 0.5 ? this.speed : -this.speed);
+                        this.vx = 0;
+                    } else {
+                        this.vx = (Math.random() > 0.5 ? this.speed : -this.speed);
+                        this.vy = 0;
+                    }
+                    this.x = Math.round(this.x);
+                    this.y = Math.round(this.y);
+                }
+
+                if (this.x < -50 || this.x > width + 50 || this.y < -50 || this.y > height + 50) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                for (let i = 0; i < this.history.length; i++) {
+                    const pos = this.history[i];
+                    if (i === 0) ctx.moveTo(pos.x, pos.y);
+                    else ctx.lineTo(pos.x, pos.y);
+                }
+                ctx.strokeStyle = 'rgba(212, 178, 111, 0.12)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(212, 178, 111, 0.85)';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#D4B26F';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        for (let i = 0; i < 35; i++) { traces.push(new CircuitTrace()); }
+
+        function animatePCB() {
+            ctx.clearRect(0, 0, width, height);
+            traces.forEach(trace => { trace.update(); trace.draw(); });
+            requestAnimationFrame(animatePCB);
+        }
+        animatePCB();
+    }
+</script>
+{% endblock %}
