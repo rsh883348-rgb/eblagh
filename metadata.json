@@ -1,0 +1,6 @@
+{
+  "name": "مترجم اللغة العربية - المحلل اللفظي وجدول الرموز الديناميكي",
+  "description": "بيئة تطوير وتأليف أكواد باللغة العربية مع محلل لفظي (Lexer) وجدول رموز هاش ديناميكي (Dynamic Hash Table)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
