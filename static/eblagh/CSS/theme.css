@@ -1,0 +1,18 @@
+* {
+    box-sizing: border-box !important;
+    margin: 0;
+    padding: 0;
+    font-family: 'Tajawal', system-ui, -apple-system, sans-serif !important;
+}
+
+body, html, body.futuristic-body, body.national-platform {
+    background-color: var(--bg-cream-luxury) !important;
+    color: var(--surface-dark-olive) !important;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+a { 
+    color: var(--accent-gold) !important; 
+    text-decoration: none !important; 
+}

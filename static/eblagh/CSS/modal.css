@@ -1,0 +1,79 @@
+.splash-fullscreen, .splash-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, var(--surface-dark-emerald), var(--surface-dark-olive));
+    z-index: 99999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+.splash-fullscreen.dismissed, .splash-overlay.hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+.splash-box, .splash-content {
+    text-align: center;
+    color: var(--text-warm-white);
+    position: relative;
+    z-index: 2;
+}
+
+.splash-content {
+    animation: fadeInScale 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shield-container {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.splash-logo-shield {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 24px;
+    border: 2px solid var(--accent-gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 40px var(--accent-gold-glow);
+    animation: pulseGlow 3s infinite ease-in-out;
+    background: rgba(10, 46, 35, 0.6);
+}
+
+.shield-icon {
+    font-size: 40px;
+    color: var(--accent-gold);
+    z-index: 2;
+}
+
+.pulse-ring {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--accent-gold);
+    border-radius: 50%;
+    animation: ringPulse 2s infinite ease-out;
+}
+
+.splash-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--surface-cream);
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+}
+
+.splash-subtitle {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-bottom: 30px;
+}
